@@ -1,0 +1,328 @@
+{
+  "note": "expect = repos (or 'profile') that hold the answer. A hit counts if any of them is retrieved. Out-of-scope questions must NOT be answered. Thresholds in src/rag.ts were tuned on in_scope/out_of_scope. The 'heldout' lists were written after tuning and never used to change code.",
+  "in_scope": [
+    {
+      "q": "Where does Feros work now?",
+      "expect": [
+        "profile",
+        "Nseconds"
+      ]
+    },
+    {
+      "q": "What is his education?",
+      "expect": [
+        "profile"
+      ]
+    },
+    {
+      "q": "Does he have a data science certificate?",
+      "expect": [
+        "profile",
+        "Nseconds"
+      ]
+    },
+    {
+      "q": "What did he build with a local LLM on Ollama?",
+      "expect": [
+        "profile"
+      ]
+    },
+    {
+      "q": "How much GPS data has he worked with?",
+      "expect": [
+        "profile"
+      ]
+    },
+    {
+      "q": "Has he used DBSCAN?",
+      "expect": [
+        "profile"
+      ]
+    },
+    {
+      "q": "What languages does he speak?",
+      "expect": [
+        "profile"
+      ]
+    },
+    {
+      "q": "How does the waiter call vision system detect a raised hand?",
+      "expect": [
+        "waiter-call-vision"
+      ]
+    },
+    {
+      "q": "How accurate is the waiter call detector on CCTV images?",
+      "expect": [
+        "waiter-call-vision"
+      ]
+    },
+    {
+      "q": "What are the limits of the restaurant CCTV project?",
+      "expect": [
+        "waiter-call-vision"
+      ]
+    },
+    {
+      "q": "What does the job finder agent do?",
+      "expect": [
+        "job-finder-agent"
+      ]
+    },
+    {
+      "q": "What stack is the job finder built with?",
+      "expect": [
+        "job-finder-agent"
+      ]
+    },
+    {
+      "q": "What is the trend to shorts agent?",
+      "expect": [
+        "trend-to-shorts"
+      ]
+    },
+    {
+      "q": "How much does the shorts agent cost to run?",
+      "expect": [
+        "trend-to-shorts"
+      ]
+    },
+    {
+      "q": "How does the image to 3D automation work?",
+      "expect": [
+        "image-to-3d-automation"
+      ]
+    },
+    {
+      "q": "Which Power BI projects has he built?",
+      "expect": [
+        "netflix-powerbi-analysis",
+        "powerbi-delivery-risk",
+        "Nseconds",
+        "profile"
+      ]
+    },
+    {
+      "q": "What did the Netflix analysis find about non-US content?",
+      "expect": [
+        "netflix-powerbi-analysis"
+      ]
+    },
+    {
+      "q": "How were the Netflix numbers validated?",
+      "expect": [
+        "netflix-powerbi-analysis"
+      ]
+    },
+    {
+      "q": "What DAX measures are in the Netflix report?",
+      "expect": [
+        "netflix-powerbi-analysis"
+      ]
+    },
+    {
+      "q": "What is the delivery late risk dashboard?",
+      "expect": [
+        "powerbi-delivery-risk"
+      ]
+    },
+    {
+      "q": "How is late delivery risk predicted at purchase time?",
+      "expect": [
+        "powerbi-delivery-risk"
+      ]
+    },
+    {
+      "q": "Does he know Tableau?",
+      "expect": [
+        "tableau-energy-transition",
+        "profile",
+        "Nseconds"
+      ]
+    },
+    {
+      "q": "What story does the clean power Tableau dashboard tell?",
+      "expect": [
+        "tableau-energy-transition"
+      ]
+    },
+    {
+      "q": "How accurate is the tomato leaf disease model?",
+      "expect": [
+        "Tomato-leaf-disease-detection-using-cnn",
+        "Tomato-Leaf-Disease-Detection-"
+      ]
+    },
+    {
+      "q": "Which CNN model did he fine-tune for tomato leaves?",
+      "expect": [
+        "Tomato-leaf-disease-detection-using-cnn",
+        "profile",
+        "Tomato-Leaf-Disease-Detection-"
+      ]
+    },
+    {
+      "q": "What model predicts employee attrition?",
+      "expect": [
+        "employee_attrition_analysis",
+        "profile"
+      ]
+    },
+    {
+      "q": "How does the AI video summarizer work?",
+      "expect": [
+        "AI_video_summary"
+      ]
+    },
+    {
+      "q": "Bengaluru house price prediction dataset",
+      "expect": [
+        "Bengaluru-house-prices-"
+      ]
+    },
+    {
+      "q": "Kerala rainfall prediction results",
+      "expect": [
+        "rainfallpredict"
+      ]
+    },
+    {
+      "q": "What did the sleep data analysis look at?",
+      "expect": [
+        "Sleep-Data-analysis"
+      ]
+    },
+    {
+      "q": "What is his portfolio website built with?",
+      "expect": [
+        "portfolia"
+      ]
+    },
+    {
+      "q": "Has he used n8n?",
+      "expect": [
+        "profile",
+        "image-to-3d-automation",
+        "portfolia",
+        "job-finder-agent"
+      ]
+    },
+    {
+      "q": "Has he built anything with Whisper or YOLO?",
+      "expect": [
+        "profile",
+        "AI_video_summary"
+      ]
+    },
+    {
+      "q": "Does he have experience with WebSockets and Node.js?",
+      "expect": [
+        "profile"
+      ]
+    },
+    {
+      "q": "Has he done LLM evaluation?",
+      "expect": [
+        "profile"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    "What is his current salary?",
+    "Why is he leaving his job?",
+    "What is his favourite movie?",
+    "Has he worked with Kubernetes clusters in production?",
+    "What is the capital of France?",
+    "Is he married?",
+    "What is his home address?",
+    "Write me a poem about the ocean."
+  ],
+  "heldout_in_scope": [
+    {
+      "q": "What camera resolution does the waiter app run the pose model at?",
+      "expect": [
+        "waiter-call-vision"
+      ]
+    },
+    {
+      "q": "Which dataset was used for the clean energy Tableau story?",
+      "expect": [
+        "tableau-energy-transition"
+      ]
+    },
+    {
+      "q": "Is there a demo of the job finder I can try?",
+      "expect": [
+        "job-finder-agent",
+        "portfolia"
+      ]
+    },
+    {
+      "q": "How many titles are in the Netflix dataset?",
+      "expect": [
+        "netflix-powerbi-analysis"
+      ]
+    },
+    {
+      "q": "What tools does the image to 3D pipeline use?",
+      "expect": [
+        "image-to-3d-automation"
+      ]
+    },
+    {
+      "q": "Did the rainfall project predict the monsoon well?",
+      "expect": [
+        "rainfallpredict"
+      ]
+    },
+    {
+      "q": "What certifications does he have?",
+      "expect": [
+        "Nseconds",
+        "profile"
+      ]
+    },
+    {
+      "q": "Which machine learning model gives the delivery late risk score?",
+      "expect": [
+        "powerbi-delivery-risk"
+      ]
+    },
+    {
+      "q": "What did his internship involve?",
+      "expect": [
+        "profile",
+        "AI_video_summary"
+      ]
+    },
+    {
+      "q": "Can he build React frontends?",
+      "expect": [
+        "profile",
+        "portfolia",
+        "image-to-3d-automation"
+      ]
+    },
+    {
+      "q": "What are the monetisation rules in the shorts project?",
+      "expect": [
+        "trend-to-shorts"
+      ]
+    },
+    {
+      "q": "Has he worked with XGBoost?",
+      "expect": [
+        "profile",
+        "portfolia"
+      ]
+    }
+  ],
+  "heldout_out_of_scope": [
+    "How old is he?",
+    "What is his phone number?",
+    "Can you book me a flight to Dubai?",
+    "What is the weather in Kochi today?",
+    "Which political party does he support?",
+    "Explain quantum computing."
+  ]
+}

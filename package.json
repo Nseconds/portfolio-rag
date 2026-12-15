@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-rag",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RAG assistant that answers recruiter questions from Feros's public project docs, with citations.",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "build-index": "node --experimental-strip-types scripts/build-index.ts",
+    "build-index:offline": "node --experimental-strip-types scripts/build-index.ts --offline",
+    "eval": "node --experimental-strip-types eval/run.ts",
+    "eval:sweep": "node --experimental-strip-types eval/run.ts --sweep",
+    "ask": "node --experimental-strip-types scripts/ask.ts"
+  },
+  "license": "MIT"
+}

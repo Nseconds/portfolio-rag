@@ -1,0 +1,22 @@
+{
+  "note": "Only PUBLIC repos with Feros's own work. Private/client repos are never listed. Course-lab repos (testrepo, watson-to-github*) and repos still under review (Project-Jarvis, proposal_automation2) are left out on purpose.",
+  "include": [
+    "Nseconds",
+    "portfolia",
+    "waiter-call-vision",
+    "job-finder-agent",
+    "trend-to-shorts",
+    "image-to-3d-automation",
+    "netflix-powerbi-analysis",
+    "powerbi-delivery-risk",
+    "tableau-energy-transition",
+    "Tomato-Leaf-Disease-Detection-",
+    "Tomato-leaf-disease-detection-using-cnn",
+    "employee_attrition_analysis",
+    "AI_video_summary",
+    "Bengaluru-house-prices-",
+    "rainfallpredict",
+    "Sleep-Data-analysis",
+    "Data-Science-Notebook"
+  ]
+}
