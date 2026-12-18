@@ -248,7 +248,7 @@ export type Answer = {
 };
 
 async function gemini(system: string, msgs: Msg[], env: Env) {
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
@@ -389,7 +389,7 @@ export function fitHits(index: Index, jd: string, k = 12): Hit[] {
 export async function fit(index: Index, jd: string, env: Env = {}): Promise<Fit> {
   if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set');
   const hits = fitHits(index, jd.slice(0, 6000));
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
