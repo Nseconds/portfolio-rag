@@ -247,20 +247,37 @@ export type Answer = {
   sources: ReturnType<typeof sources>;
 };
 
+
+// Gemini call with retries and a fallback model: free-tier capacity on the newest model
+// is sometimes "overloaded" (503) or rate-limited (429).
+export async function geminiGenerate(env: Env, body: unknown): Promise<string> {
+  const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])];
+  let last = '';
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
+        body: JSON.stringify(body),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        return d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
+      }
+      last = `gemini ${model} ${r.status}: ${(await r.text()).slice(0, 200)}`;
+      if (![429, 500, 503].includes(r.status)) break; // not worth retrying this model
+      await new Promise((ok) => setTimeout(ok, 800 * (attempt + 1)));
+    }
+  }
+  throw new Error(last);
+}
+
 async function gemini(system: string, msgs: Msg[], env: Env) {
-  const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: msgs.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-      generationConfig: { maxOutputTokens: 500, temperature: 0.2 },
-    }),
+  return geminiGenerate(env, {
+    systemInstruction: { parts: [{ text: system }] },
+    contents: msgs.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+    generationConfig: { maxOutputTokens: 500, temperature: 0.2 },
   });
-  if (!r.ok) throw new Error(`gemini ${r.status}`);
-  const d = await r.json();
-  return d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
 }
 
 async function groq(system: string, msgs: Msg[], env: Env) {
@@ -389,19 +406,11 @@ export function fitHits(index: Index, jd: string, k = 12): Hit[] {
 export async function fit(index: Index, jd: string, env: Env = {}): Promise<Fit> {
   if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set');
   const hits = fitHits(index, jd.slice(0, 6000));
-  const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: `${FIT_RULES}\n\nSOURCES:\n${buildContext(hits)}` }] },
-      contents: [{ role: 'user', parts: [{ text: `JOB DESCRIPTION:\n${jd.slice(0, 6000)}` }] }],
-      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 1200 },
-    }),
+  const text = await geminiGenerate(env, {
+    systemInstruction: { parts: [{ text: `${FIT_RULES}\n\nSOURCES:\n${buildContext(hits)}` }] },
+    contents: [{ role: 'user', parts: [{ text: `JOB DESCRIPTION:\n${jd.slice(0, 6000)}` }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 1200 },
   });
-  if (!r.ok) throw new Error(`gemini ${r.status}`);
-  const d = await r.json();
-  const text: string = d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
   const out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
   const score = Math.max(0, Math.min(100, Math.round(Number(out.score) || 0)));
   const all = sources(hits);
