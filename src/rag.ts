@@ -250,7 +250,9 @@ export type Answer = {
 
 // Gemini call with retries and a fallback model: free-tier capacity on the newest model
 // is sometimes "overloaded" (503) or rate-limited (429).
-export async function geminiGenerate(env: Env, body: unknown): Promise<string> {
+export async function geminiGenerate(env: Env, bodyIn: { generationConfig?: Record<string, unknown> } & Record<string, unknown>): Promise<string> {
+  // Gemini 3 models "think" at level high by default, which is slow; low is right for chat and extraction.
+  const body = { ...bodyIn, generationConfig: { ...bodyIn.generationConfig, thinkingConfig: { thinkingLevel: 'low' } } };
   const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])];
   let last = '';
   for (const model of models) {
@@ -259,13 +261,14 @@ export async function geminiGenerate(env: Env, body: unknown): Promise<string> {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
         body: JSON.stringify(body),
-      });
+        signal: AbortSignal.timeout(25_000),
+      }).catch((e) => ({ ok: false, status: 504, text: async () => String(e), json: async () => ({}) }) as unknown as Response);
       if (r.ok) {
         const d = await r.json();
         return d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
       }
       last = `gemini ${model} ${r.status}: ${(await r.text()).slice(0, 200)}`;
-      if (![429, 500, 503].includes(r.status)) break; // not worth retrying this model
+      if (![429, 500, 503, 504].includes(r.status)) break; // not worth retrying this model
       await new Promise((ok) => setTimeout(ok, 800 * (attempt + 1)));
     }
   }
@@ -276,7 +279,7 @@ async function gemini(system: string, msgs: Msg[], env: Env) {
   return geminiGenerate(env, {
     systemInstruction: { parts: [{ text: system }] },
     contents: msgs.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-    generationConfig: { maxOutputTokens: 500, temperature: 0.2 },
+    generationConfig: { maxOutputTokens: 1500, temperature: 0.2 },
   });
 }
 
