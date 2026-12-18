@@ -253,7 +253,7 @@ export type Answer = {
 export async function geminiGenerate(env: Env, bodyIn: { generationConfig?: Record<string, unknown> } & Record<string, unknown>): Promise<string> {
   // Gemini 3 models "think" at level high by default, which is slow; low is right for chat and extraction.
   const body = { ...bodyIn, generationConfig: { ...bodyIn.generationConfig, thinkingConfig: { thinkingLevel: 'low' } } };
-  const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])];
+  const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.8-flash'])];
   let last = '';
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -261,7 +261,7 @@ export async function geminiGenerate(env: Env, bodyIn: { generationConfig?: Reco
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(20_000),
       }).catch((e) => ({ ok: false, status: 504, text: async () => String(e), json: async () => ({}) }) as unknown as Response);
       if (r.ok) {
         const d = await r.json();
