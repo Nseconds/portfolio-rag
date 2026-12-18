@@ -342,3 +342,78 @@ export async function answer(index: Index, messages: Msg[], env: Env = {}): Prom
     sources: sources(hits).filter((s) => cited.has(s.n)),
   };
 }
+
+// ---------------------------------------------------------------- job-fit scoring (used by the n8n Job-Hunt Copilot)
+export type Fit = {
+  verdict: 'strong' | 'partial' | 'weak';
+  score: number; // 0-100
+  summary: string;
+  matches: { requirement: string; evidence: string; source: number }[];
+  gaps: string[];
+  sources: ReturnType<typeof sources>;
+};
+
+const FIT_RULES = `You compare a job description with Muhammad Feros Fazaludeen's real profile and project docs (the numbered SOURCES).
+Be honest and specific. Count a requirement as matched ONLY if a source shows it; cite that source number.
+List real gaps (skills or experience the JD asks for that no source shows). Do not invent experience.
+Score 0-100 = how well he fits the must-have requirements. verdict: "strong" (>=75), "partial" (45-74), "weak" (<45).
+Return JSON only:
+{"verdict": "strong|partial|weak", "score": number, "summary": "2 sentences", "matches": [{"requirement": "...", "evidence": "...", "source": n}], "gaps": ["..."]}`;
+
+// Words every job description uses; they carry no signal about which project matches.
+const JD_STOP = /\b(experience|experienced|plus|requirements?|required|preferred|nice|knowledge|ability|strong|good|excellent|understanding|working|years?|candidate|role|team|build|building|develop|developing|using|work|skills?|junior|senior|hands-on|familiarity|familiar|proficiency|proficient|responsibilities|must|should|will)\b/gi;
+
+/** Retrieve per requirement line, so a long JD with many skills still finds every relevant project. */
+export function fitHits(index: Index, jd: string, k = 12): Hit[] {
+  const lines = jd
+    .split(/\n|•|;|(?<=\.)\s+/)
+    .map((l) => l.replace(JD_STOP, ' ').replace(/\s+/g, ' ').trim())
+    .filter((l) => l.length > 3)
+    .slice(0, 40);
+  const picked: Hit[] = [];
+  const ids = new Set<string>();
+  const perRepo = new Map<string, number>();
+  const take = (h: Hit) => {
+    if (ids.has(h.chunk.id) || (perRepo.get(h.chunk.repo) ?? 0) >= 2 || picked.length >= k) return;
+    ids.add(h.chunk.id);
+    perRepo.set(h.chunk.repo, (perRepo.get(h.chunk.repo) ?? 0) + 1);
+    picked.push(h);
+  };
+  const perLine = lines.map((l) => search(index, l, 3));
+  perLine.forEach((hs) => hs.slice(0, 2).forEach(take)); // every requirement gets its 2 best sources first
+  search(index, 'skills experience education role', 2).forEach(take); // profile basics
+  perLine.flat().sort((a, b) => b.bm25 - a.bm25).forEach(take); // then fill by score
+  return picked.map((h, i) => ({ ...h, rank: i + 1 }));
+}
+
+export async function fit(index: Index, jd: string, env: Env = {}): Promise<Fit> {
+  if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set');
+  const hits = fitHits(index, jd.slice(0, 6000));
+  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: `${FIT_RULES}\n\nSOURCES:\n${buildContext(hits)}` }] },
+      contents: [{ role: 'user', parts: [{ text: `JOB DESCRIPTION:\n${jd.slice(0, 6000)}` }] }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 1200 },
+    }),
+  });
+  if (!r.ok) throw new Error(`gemini ${r.status}`);
+  const d = await r.json();
+  const text: string = d.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
+  const out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  const score = Math.max(0, Math.min(100, Math.round(Number(out.score) || 0)));
+  const all = sources(hits);
+  const matches = (Array.isArray(out.matches) ? out.matches : [])
+    .filter((m: { source?: number }) => all.some((s) => s.n === Number(m.source))) // drop uncited "matches"
+    .slice(0, 8);
+  return {
+    verdict: score >= 75 ? 'strong' : score >= 45 ? 'partial' : 'weak',
+    score,
+    summary: String(out.summary ?? ''),
+    matches,
+    gaps: (Array.isArray(out.gaps) ? out.gaps : []).map(String).slice(0, 8),
+    sources: all.filter((s) => matches.some((m: { source: number }) => Number(m.source) === s.n)),
+  };
+}
