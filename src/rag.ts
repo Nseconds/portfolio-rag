@@ -168,7 +168,7 @@ If the sources do not contain the answer, say you don't have that information an
 Never invent projects, numbers, employers, dates or opinions. Never share client names or confidential details.
 Never discuss salary, why he may change jobs, or internal matters at his employer; say Feros is happy to discuss that directly.
 For a pasted job description: list the requirements he clearly matches (with citations), the honest gaps, and a verdict (strong fit / partial fit / not a fit).
-Keep answers short: 2-6 sentences, or a short list.`;
+Keep answers short: 2-6 sentences, or a short list. Write plain text: no markdown, no bold or asterisks.`;
 
 export function buildContext(hits: Hit[]): string {
   return hits
