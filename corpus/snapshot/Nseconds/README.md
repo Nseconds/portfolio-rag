@@ -24,7 +24,6 @@
 - [**AI Video Summarizer**](https://github.com/Nseconds/AI_video_summary): Whisper transcript, BART summary, spaCy entities and YOLOv8 objects from any uploaded video.
 - [**Kerala Rainfall 1901–2017**](https://github.com/Nseconds/rainfallpredict): a significant drying trend, and an honest test of ML forecasts against simple baselines.
 - [**Image-to-3D Automation**](https://github.com/Nseconds/image-to-3d-automation): n8n + Node + Python pipeline that turns a text prompt into a clean image ready for 3D tools.
-- [**Who Is Switching to Clean Power?**](https://github.com/Nseconds/tableau-energy-transition): a Tableau data story on the energy transition (UAE and India); data and story design done, workbook in progress.
 - [**Bengaluru House Prices**](https://github.com/Nseconds/Bengaluru-house-prices-) · [**Sleep Data Analysis**](https://github.com/Nseconds/Sleep-Data-analysis) · [**Tomato Disease (DenseNet121)**](https://github.com/Nseconds/Tomato-leaf-disease-detection-using-cnn)
 
 ## Tools I use

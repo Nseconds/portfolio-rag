@@ -135,15 +135,8 @@
     {
       "q": "Does he know Tableau?",
       "expect": [
-        "tableau-energy-transition",
         "profile",
         "Nseconds"
-      ]
-    },
-    {
-      "q": "What story does the clean power Tableau dashboard tell?",
-      "expect": [
-        "tableau-energy-transition"
       ]
     },
     {
@@ -242,12 +235,6 @@
       "q": "What camera resolution does the waiter app run the pose model at?",
       "expect": [
         "waiter-call-vision"
-      ]
-    },
-    {
-      "q": "Which dataset was used for the clean energy Tableau story?",
-      "expect": [
-        "tableau-energy-transition"
       ]
     },
     {
