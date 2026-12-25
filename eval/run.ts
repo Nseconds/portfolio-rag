@@ -27,6 +27,7 @@ function evaluate(minBm25?: number, minCov?: number, verbose = false) {
     if (!privacyGuard(q) && grounded(hits, minBm25, minCov)) answered++;
     else misses.push(`not answered: ${q}`);
     if (!rank) misses.push(`missed: ${q} -> ${hits.slice(0, 3).map((h) => h.chunk.repo).join(', ')}`);
+    else if (rank > 1 && process.env.EVAL_VERBOSE) misses.push(`rank ${rank}: ${q} -> ${hits.slice(0, 3).map((h) => h.chunk.repo).join(", ")} (want ${expect})`);
   }
   const leaks: string[] = [];
   for (const q of qs.out_of_scope) {

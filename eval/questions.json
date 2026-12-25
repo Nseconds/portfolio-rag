@@ -24,7 +24,8 @@
     {
       "q": "What did he build with a local LLM on Ollama?",
       "expect": [
-        "profile"
+        "profile",
+        "manglish-extraction-bench"
       ]
     },
     {

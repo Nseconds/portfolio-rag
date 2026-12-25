@@ -4,22 +4,22 @@
     "recall_at_1": 0.912,
     "recall_at_3": 1,
     "recall_at_5": 1,
-    "mrr": 0.956,
+    "mrr": 0.951,
     "answer_rate_in_scope": 0.971,
     "out_of_scope": 8,
     "refusal_rate_out_of_scope": 1
   },
   "heldout_set": {
     "in_scope": 11,
-    "recall_at_1": 0.909,
+    "recall_at_1": 1,
     "recall_at_3": 1,
     "recall_at_5": 1,
-    "mrr": 0.955,
-    "answer_rate_in_scope": 0.818,
+    "mrr": 1,
+    "answer_rate_in_scope": 0.909,
     "out_of_scope": 6,
     "refusal_rate_out_of_scope": 1
   },
-  "chunks": 175,
-  "built": "2026-12-22T08:16:44.125Z",
+  "chunks": 247,
+  "built": "2026-12-25T17:52:12.931Z",
   "dense": false
 }
