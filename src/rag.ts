@@ -106,6 +106,11 @@ function cosine(a: number[], b: number[]) {
  * Hybrid search. BM25 always runs. If the index has vectors and a query vector is given,
  * dense ranks are fused with BM25 ranks by Reciprocal Rank Fusion (k = 60).
  */
+// Only broad questions such as "What projects has he built?" or "Show me his best work".
+const OVERVIEW = /\b(projects|portfolio|best work|strongest work|what (has|did) (he|feros) (build|built|make|made))\b/i;
+// Any specific topic word means the question is about one project, so the normal ranking decides.
+const NAMED_PROJECT = /\b(waiter|restaurant|cctv|copilot|job|trend|shorts|instagram|manglish|jarvis|sql|netflix|delivery|tomato|attrition|house|bengaluru|rainfall|monsoon|video|whisper|yolo|virtual feros|website|3d|fleet|synohub|power ?bi|llm|rag|internship|react|limits?|validated|evaluat\w*)\b/i;
+
 export function search(index: Index, query: string, k = 5, queryVec?: number[]): Hit[] {
   const terms = queryTerms(query);
   const lex = bm25(index, terms);
@@ -121,6 +126,18 @@ export function search(index: Index, query: string, k = 5, queryVec?: number[]):
       const cur = fused.get(h.i) ?? { score: 0, bm25: 0, cov: 0 };
       cur.score += 1 / (60 + r + 1);
       fused.set(h.i, cur);
+    });
+  }
+
+  // "What projects has he built?" and similar overview questions start from the curated
+  // strongest-first project list, not from whichever README happens to say "built".
+  if (OVERVIEW.test(query) && !NAMED_PROJECT.test(query)) {
+    index.chunks.forEach((c, i) => {
+      if (/main projects/i.test(c.heading)) {
+        const cur = fused.get(i) ?? { score: 0, bm25: 0, cov: 1 };
+        cur.score += 1;
+        fused.set(i, cur);
+      }
     });
   }
 
